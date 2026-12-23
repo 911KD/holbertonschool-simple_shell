@@ -57,6 +57,10 @@ $ echo "qwerty" | ./hsh
 
 ## Files
 
+- `shell.h` : the header with all the prototypes
+- `main.c` : the main loop (prompt, read a line, run it)
+- `split_line.c` : splits a line into words
+- `execute.c` : runs a command with fork, execve and wait, and prints errors
 - `README.md` : this file
 - `man_1_simple_shell` : the manual page of the shell
 - `AUTHORS` : the people who worked on this project
