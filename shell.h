@@ -29,6 +29,7 @@ char *_getenv(const char *name);
 char *find_path(char *command);
 
 /* builtins.c */
-int handle_builtin(char **words, char *line, int status);
+void print_env(void);
+int handle_builtin(char **words, char *line, int *status);
 
 #endif
