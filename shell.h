@@ -28,4 +28,7 @@ int run_command(char **words, char *program_name, int line_number);
 char *_getenv(const char *name);
 char *find_path(char *command);
 
+/* builtins.c */
+int handle_builtin(char **words, char *line, int status);
+
 #endif

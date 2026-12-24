@@ -39,6 +39,7 @@ int main(int argc, char **argv)
 		if (words == NULL)
 			continue;
 
+		handle_builtin(words, line, last_status);
 		last_status = run_command(words, argv[0], line_number);
 		free(words);
 	}
