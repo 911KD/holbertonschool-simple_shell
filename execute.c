@@ -17,7 +17,38 @@ void print_error(char *program_name, int line_number, char *command,
 }
 
 /**
- * run_command - runs a command in a child process and waits for it
+ * start_process - forks, runs a program in the child and waits for it
+ * @path: the full path of the program
+ * @words: the command and its arguments, NULL terminated
+ * @program_name: the name of the shell (argv[0]), for errors
+ *
+ * Return: the exit status of the program
+ */
+int start_process(char *path, char **words, char *program_name)
+{
+	pid_t child;
+	int status;
+
+	child = fork();
+	if (child == -1)
+	{
+		perror(program_name);
+		return (1);
+	}
+	if (child == 0)
+	{
+		execve(path, words, environ);
+		perror(program_name);
+		exit(126);
+	}
+	waitpid(child, &status, 0);
+	if (WIFEXITED(status))
+		return (WEXITSTATUS(status));
+	return (128 + WTERMSIG(status));
+}
+
+/**
+ * run_command - finds a command (using PATH if needed) and runs it
  * @words: the command and its arguments, NULL terminated
  * @program_name: the name of the shell (argv[0]), for errors
  * @line_number: the number of the line, for errors
@@ -28,9 +59,22 @@ void print_error(char *program_name, int line_number, char *command,
 int run_command(char **words, char *program_name, int line_number)
 {
 	struct stat file_info;
-	pid_t child;
+	char *path;
 	int status;
 
+	if (strchr(words[0], '/') == NULL)
+	{
+		path = find_path(words[0]);
+		if (path == NULL)
+		{
+			print_error(program_name, line_number, words[0],
+				"not found");
+			return (127);
+		}
+		status = start_process(path, words, program_name);
+		free(path);
+		return (status);
+	}
 	if (stat(words[0], &file_info) == -1)
 	{
 		print_error(program_name, line_number, words[0], "not found");
@@ -42,23 +86,5 @@ int run_command(char **words, char *program_name, int line_number)
 			"Permission denied");
 		return (126);
 	}
-
-	child = fork();
-	if (child == -1)
-	{
-		perror(program_name);
-		return (1);
-	}
-	if (child == 0)
-	{
-		execve(words[0], words, environ);
-		perror(program_name);
-		exit(126);
-	}
-
-	waitpid(child, &status, 0);
-	if (WIFEXITED(status))
-		return (WEXITSTATUS(status));
-
-	return (128 + WTERMSIG(status));
+	return (start_process(words[0], words, program_name));
 }

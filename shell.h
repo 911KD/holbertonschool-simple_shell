@@ -21,6 +21,11 @@ char **split_line(char *line);
 /* execute.c */
 void print_error(char *program_name, int line_number, char *command,
 		char *message);
+int start_process(char *path, char **words, char *program_name);
 int run_command(char **words, char *program_name, int line_number);
+
+/* path.c */
+char *_getenv(const char *name);
+char *find_path(char *command);
 
 #endif
